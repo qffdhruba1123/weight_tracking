@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f0f1a">
+    <title>Food Journal 🍽️</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --card: #1a1a2e;
+            --accent: #ff9f43;
+            --text: #eaeaea;
+            --muted: #888;
+            --green: #4ecca3;
+            --red: #e94560;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px 10px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--accent), #ffd93d, var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #motivation {
+            font-size: 1.1rem;
+            margin-top: 8px;
+            color: var(--muted);
+            min-height: 1.5em;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 16px 22px;
+            text-align: center;
+            flex: 1;
+            min-width: 140px;
+            max-width: 200px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .stat-card .label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 700; margin-top: 4px; }
+        .stat-card .emoji { font-size: 1.4rem; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .modal-overlay.hidden { display: none; }
+
+        .modal {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            border: 1px solid #2a2a4a;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 { font-size: 1.6rem; margin-bottom: 6px; }
+        .modal .modal-emoji { font-size: 3rem; margin-bottom: 10px; }
+        .modal .modal-sub { color: var(--muted); margin-bottom: 20px; font-size: 0.95rem; }
+
+        .modal-fields { text-align: left; }
+
+        .modal label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+            margin-top: 12px;
+        }
+
+        .modal label:first-child { margin-top: 0; }
+
+        .modal select,
+        .modal input[type="text"],
+        .modal input[type="number"] {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 2px solid #2a2a4a;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .modal select:focus,
+        .modal input[type="text"]:focus,
+        .modal input[type="number"]:focus { border-color: var(--accent); }
+
+        .modal input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+        .btn {
+            padding: 12px 32px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 16px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #1a1a1a;
+        }
+
+        .btn-primary:hover { background: #ffb443; transform: translateY(-1px); }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            margin-top: 8px;
+        }
+
+        .btn-ghost:hover { color: var(--text); }
+
+        /* Sections */
+        .section {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .section-header h2 { font-size: 1.2rem; }
+
+        #jump-today-btn {
+            background: var(--bg);
+            border: 1px solid #2a2a4a;
+            color: var(--muted);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #jump-today-btn:hover { color: var(--text); background: #2a2a4a; }
+
+        /* Meal list */
+        .meal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .meal-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg);
+            border: 1px solid #2a2a4a;
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .meal-item .meal-icon { font-size: 1.6rem; flex-shrink: 0; }
+        .meal-item .meal-info { flex: 1; min-width: 0; }
+        .meal-item .meal-food { font-weight: 600; word-break: break-word; }
+        .meal-item .meal-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+        .meal-item-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .meal-item-actions button {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 6px 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .meal-item-actions button:hover { color: var(--text); background: #2a2a4a; }
+        .meal-item-actions button.delete:hover { color: var(--red); }
+
+        .meals-empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 20px 0;
+            font-size: 0.95rem;
+        }
+
+        /* Calendar */
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cal-nav button {
+            background: var(--bg);
+            border: 1px solid #2a2a4a;
+            color: var(--text);
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .cal-nav button:hover { background: #2a2a4a; }
+
+        #cal-month-label { font-size: 0.95rem; white-space: nowrap; }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .cal-day-header {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--muted);
+            padding: 4px 0;
+            text-transform: uppercase;
+        }
+
+        .cal-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            position: relative;
+            cursor: default;
+            transition: background 0.2s;
+        }
+
+        .cal-day.empty { opacity: 0; }
+
+        .cal-day.has-entries {
+            background: rgba(255, 159, 67, 0.15);
+            border: 1px solid rgba(255, 159, 67, 0.35);
+            cursor: pointer;
+        }
+
+        .cal-day.has-entries:hover { background: rgba(255, 159, 67, 0.3); }
+
+        .cal-day:not(.has-entries):not(.empty) { cursor: pointer; }
+
+        .cal-day.today {
+            border: 2px solid var(--accent);
+        }
+
+        .cal-day.selected {
+            box-shadow: 0 0 0 2px var(--green) inset;
+        }
+
+        .cal-day .day-total {
+            font-size: 0.6rem;
+            margin-top: 1px;
+        }
+
+        /* Graph */
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Log button */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #1a1a1a;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255,159,67,0.4);
+            transition: all 0.2s;
+            z-index: 100;
+        }
+
+        .fab:hover { transform: scale(1.1); box-shadow: 0 6px 25px rgba(255,159,67,0.5); }
+
+        /* Edit/Delete controls */
+        .entry-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .entry-actions button {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid #2a2a4a;
+            background: var(--bg);
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .entry-actions button:hover { color: var(--text); background: #2a2a4a; }
+        .entry-actions button.delete:hover { color: var(--red); border-color: var(--red); }
+
+        /* Streak flame */
+        .streak-flame {
+            display: inline-block;
+            animation: flicker 1s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-2deg); }
+            100% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        /* Responsive — tablets */
+        @media (max-width: 768px) {
+            .container { padding: 12px; }
+            .section { padding: 16px; }
+            .stats-bar { gap: 8px; }
+            .stat-card { min-width: 120px; padding: 12px 16px; }
+        }
+
+        /* Responsive — phones */
+        @media (max-width: 480px) {
+            header { padding: 20px 12px 6px; }
+            header h1 { font-size: 1.5rem; }
+            #motivation { font-size: 0.9rem; }
+            .container { padding: 8px; }
+
+            .stats-bar { gap: 6px; }
+            .stat-card {
+                min-width: 0;
+                flex: 1 1 calc(50% - 6px);
+                max-width: none;
+                padding: 10px 8px;
+                border-radius: 10px;
+            }
+            .stat-card .label { font-size: 0.65rem; letter-spacing: 0.5px; }
+            .stat-card .value { font-size: 1.2rem; }
+            .stat-card .emoji { font-size: 1.1rem; }
+
+            .section { padding: 14px 10px; border-radius: 12px; margin-bottom: 12px; }
+            .section-header { margin-bottom: 10px; gap: 8px; }
+            .section-header h2 { font-size: 1.05rem; }
+
+            .cal-grid { gap: 2px; }
+            .cal-day { border-radius: 6px; font-size: 0.75rem; }
+            .cal-day .day-total { font-size: 0.5rem; }
+            .cal-day-header { font-size: 0.65rem; }
+            .cal-nav button { width: 36px; height: 36px; }
+
+            .chart-container { height: 200px; }
+
+            .meal-item { padding: 10px 12px; }
+            .meal-item .meal-icon { font-size: 1.3rem; }
+
+            .modal { padding: 24px 16px; width: 95%; border-radius: 16px; }
+            .modal h2 { font-size: 1.3rem; }
+            .modal .modal-emoji { font-size: 2.4rem; }
+            .modal .modal-sub { font-size: 0.85rem; margin-bottom: 14px; }
+
+            .btn { padding: 14px 28px; font-size: 1rem; min-height: 48px; }
+            .btn-ghost { min-height: 44px; }
+
+            .fab { bottom: 20px; right: 16px; width: 56px; height: 56px; font-size: 1.6rem; }
+
+            .data-actions { padding: 12px 4px; margin-bottom: 80px; }
+            .data-actions button { padding: 10px 14px; font-size: 0.8rem; margin: 4px; min-height: 44px; }
+
+            .entry-actions button { padding: 8px 16px; min-height: 40px; }
+            .meal-item-actions button { min-height: 36px; min-width: 36px; }
+
+            #chart-range { padding: 6px 10px; font-size: 0.8rem; min-height: 36px; }
+        }
+
+        /* Safe area for devices with notches */
+        @supports (padding: env(safe-area-inset-bottom)) {
+            .fab { bottom: calc(20px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); }
+            .data-actions { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+        }
+
+        /* Prevent zoom on input focus (iOS) */
+        @media (max-width: 480px) {
+            input[type="number"], input[type="text"], select { font-size: 16px !important; }
+        }
+
+        /* Data management */
+        .data-actions {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 40px;
+        }
+
+        .data-actions button {
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: 1px solid #2a2a4a;
+            background: var(--bg);
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin: 4px;
+            transition: all 0.2s;
+            min-height: 44px;
+        }
+
+        .data-actions button:hover { color: var(--text); background: #2a2a4a; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🍽️ Food Journal</h1>
+        <div id="motivation"></div>
+    </header>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats-bar" id="stats-bar"></div>
+
+        <!-- Meals for selected day -->
+        <div class="section">
+            <div class="section-header">
+                <h2 id="meals-date-label">📝 Today</h2>
+                <button id="jump-today-btn" onclick="jumpToToday()" style="display:none;">Jump to Today</button>
+            </div>
+            <div class="meal-list" id="meal-list"></div>
+            <button class="btn btn-primary" style="width:100%;" onclick="openMealModal(selectedDate)">+ Add Meal</button>
+        </div>
+
+        <!-- Chart -->
+        <div class="section">
+            <div class="section-header">
+                <h2>📈 Trend</h2>
+                <div>
+                    <select id="chart-range" style="background:var(--bg);color:var(--text);border:1px solid #2a2a4a;border-radius:8px;padding:4px 10px;font-size:0.85rem;">
+                        <option value="7">7 days</option>
+                        <option value="30" selected>30 days</option>
+                        <option value="90">90 days</option>
+                        <option value="all">All time</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="food-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Calendar -->
+        <div class="section">
+            <div class="section-header">
+                <h2>📅 Calendar</h2>
+                <div class="cal-nav">
+                    <button id="cal-prev">‹</button>
+                    <span id="cal-month-label"></span>
+                    <button id="cal-next">›</button>
+                </div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <!-- Data management -->
+        <div class="data-actions">
+            <button onclick="promptGoal()">🎯 Set Calorie Goal</button>
+            <button onclick="exportData()">📥 Export Data</button>
+            <button onclick="document.getElementById('import-file').click()">📤 Import Data</button>
+            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+            <button class="delete" onclick="clearAllData()" style="color:var(--red)">🗑️ Clear All Data</button>
+        </div>
+    </div>
+
+    <!-- Add/Edit meal modal -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-emoji" id="modal-emoji">🍳</div>
+            <h2 id="modal-title">What's cooking?</h2>
+            <p class="modal-sub" id="modal-sub">Tell the journal what you devoured...</p>
+            <div class="modal-fields">
+                <label for="meal-type-input">Meal</label>
+                <select id="meal-type-input">
+                    <option value="breakfast">🌅 Breakfast</option>
+                    <option value="lunch">☀️ Lunch</option>
+                    <option value="dinner">🌙 Dinner</option>
+                    <option value="snack">🍿 Snack</option>
+                </select>
+                <label for="food-input">What did you eat?</label>
+                <input type="text" id="food-input" placeholder="e.g. Grilled chicken salad" autofocus>
+                <label for="calories-input">Calories (optional)</label>
+                <input type="number" id="calories-input" placeholder="e.g. 450" min="0" max="5000">
+            </div>
+            <div id="modal-edit-date" style="font-size:0.8rem;color:var(--muted);margin-top:8px;"></div>
+            <br>
+            <button class="btn btn-primary" onclick="saveMeal()">Log it! 🍴</button>
+            <br>
+            <button class="btn btn-ghost" onclick="closeModal()">Skip for now</button>
+            <div class="entry-actions" id="edit-actions" style="display:none;">
+                <button class="delete" onclick="deleteMealEntry()">🗑️ Delete this entry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" onclick="openMealModal(selectedDate)" title="Log a meal">+</button>
+
+    <script>
+        // ─── Data Layer (localStorage) ───
+        const STORAGE_KEY = 'foodJournalData';
+        const GOAL_KEY = 'foodJournalGoal';
+
+        const MEAL_TYPES = {
+            breakfast: { emoji: '🌅', label: 'Breakfast' },
+            lunch: { emoji: '☀️', label: 'Lunch' },
+            dinner: { emoji: '🌙', label: 'Dinner' },
+            snack: { emoji: '🍿', label: 'Snack' },
+        };
+        const MEAL_ORDER = ['breakfast', 'lunch', 'dinner', 'snack'];
+
+        function getData() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function getGoal() {
+            const g = localStorage.getItem(GOAL_KEY);
+            return g ? parseInt(g, 10) : null;
+        }
+
+        function setGoal(cal) {
+            if (cal !== null && cal !== undefined) localStorage.setItem(GOAL_KEY, cal.toString());
+            else localStorage.removeItem(GOAL_KEY);
+        }
+
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        function genId() {
+            return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function dayTotal(date) {
+            const entries = getData()[date] || [];
+            return entries.reduce((sum, e) => sum + (typeof e.calories === 'number' ? e.calories : 0), 0);
+        }
+
+        let editingDate = null;
+        let editingId = null;
+        let selectedDate = todayStr();
+
+        // ─── Humor Engine ───
+        const greetings = [
+            { emoji: '🍳', title: "What's cooking?", sub: 'Tell the journal what you devoured...' },
+            { emoji: '🍽️', title: 'Plate check!', sub: 'Spill the beans (or the actual food)...' },
+            { emoji: '🥗', title: "Nom o'clock!", sub: 'Confess your culinary adventures...' },
+            { emoji: '🍕', title: 'Feed the journal!', sub: "It's hungry for details..." },
+            { emoji: '🧾', title: 'Receipt time!', sub: "Log it before you forget what that even was..." },
+            { emoji: '🍩', title: 'No judgment zone...', sub: 'Just facts. Delicious, delicious facts.' },
+            { emoji: '🥘', title: 'What did the chef make?', sub: 'Time to immortalize this meal in data.' },
+            { emoji: '🌮', title: "Taco 'bout your meal!", sub: "Let's get this logged." },
+        ];
+
+        const motivations = {
+            start: [
+                '🌟 Every food journey starts with a single bite logged!',
+                "📊 Data collection: initiated. Let's see what's on the menu!",
+                '🎬 And... action! Your food story starts now.',
+                '🗺️ First entry placed on the map. Bon voyage!',
+            ],
+            noneToday: [
+                "🍽️ Nothing logged yet today — what's the plan?",
+                '👀 The journal is watching. Waiting. Hungry for entries.',
+                '📝 Blank page today. Time to write the food story.',
+            ],
+            loggedToday: [
+                "📝 Off to a good start! Keep the entries coming.",
+                '🎉 Look at you, tracking every bite!',
+                "🔍 Data-driven eating. We love that for you.",
+                '🥇 Logging like a champion today.',
+            ],
+            goalUnder: [
+                '🎯 Nice cushion left today!',
+                '💪 On track! Plenty of room in the tank.',
+                '🌤️ Smooth sailing toward your goal today.',
+            ],
+            goalOver: [
+                '🍰 Well, today happened. No biggie.',
+                '📈 Living life to the fullest (and then some).',
+                '🎈 Every day can\'t be a masterpiece. Tomorrow\'s fresh.',
+            ],
+            goalExact: [
+                '🎯 Landed exactly on goal. Suspiciously precise.',
+                '🤖 Are you even human? That precision is unreal.',
+            ],
+        };
+
+        function randomFrom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function suggestMealType() {
+            const h = new Date().getHours();
+            if (h < 11) return 'breakfast';
+            if (h < 15) return 'lunch';
+            if (h < 20) return 'dinner';
+            return 'snack';
+        }
+
+        function getMotivation(data) {
+            const allDates = Object.keys(data);
+            if (allDates.length === 0) return randomFrom(motivations.start);
+
+            const todayEntries = data[todayStr()] || [];
+            if (todayEntries.length === 0) return randomFrom(motivations.noneToday);
+
+            const goal = getGoal();
+            if (goal) {
+                const remaining = goal - dayTotal(todayStr());
+                if (Math.abs(remaining) <= 10) return randomFrom(motivations.goalExact);
+                if (remaining > 0) return randomFrom(motivations.goalUnder);
+                return randomFrom(motivations.goalOver);
+            }
+
+            return randomFrom(motivations.loggedToday);
+        }
+
+        function calcStreak(data) {
+            let streak = 0;
+            const d = new Date();
+            while (true) {
+                const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                if (data[key] && data[key].length > 0) {
+                    streak++;
+                    d.setDate(d.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function sevenDayAvg(data) {
+            const today = new Date();
+            let sum = 0, count = 0;
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                const entries = data[key];
+                if (entries && entries.length) {
+                    sum += dayTotal(key);
+                    count++;
+                }
+            }
+            return count ? Math.round(sum / count) : null;
+        }
+
+        // ─── Calendar ───
+        let calYear, calMonth;
+        (function initCal() {
+            const now = new Date();
+            calYear = now.getFullYear();
+            calMonth = now.getMonth();
+        })();
+
+        function selectDate(dateStr) {
+            selectedDate = dateStr;
+            renderCalendar();
+            renderMealsSection();
+        }
+
+        function jumpToToday() {
+            const now = new Date();
+            calYear = now.getFullYear();
+            calMonth = now.getMonth();
+            selectedDate = todayStr();
+            renderCalendar();
+            renderMealsSection();
+        }
+
+        function renderCalendar() {
+            const data = getData();
+            const grid = document.getElementById('cal-grid');
+            const label = document.getElementById('cal-month-label');
+
+            const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            label.textContent = `${monthNames[calMonth]} ${calYear}`;
+
+            const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+            let html = dayNames.map(d => `<div class="cal-day-header">${d}</div>`).join('');
+
+            const firstDay = new Date(calYear, calMonth, 1);
+            let startDay = firstDay.getDay() - 1;
+            if (startDay < 0) startDay = 6;
+
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            const today = new Date();
+            const goal = getGoal();
+
+            for (let i = 0; i < startDay; i++) {
+                html += '<div class="cal-day empty"></div>';
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const dayEntries = data[dateStr] || [];
+                const hasEntries = dayEntries.length > 0;
+                const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === d;
+                const isSelected = dateStr === selectedDate;
+
+                let classes = 'cal-day';
+                if (hasEntries) classes += ' has-entries';
+                if (isToday) classes += ' today';
+                if (isSelected) classes += ' selected';
+
+                let totalHtml = '';
+                if (hasEntries) {
+                    const total = dayTotal(dateStr);
+                    const overGoal = goal && total > goal;
+                    totalHtml = `<span class="day-total" style="color:${overGoal ? 'var(--red)' : 'var(--green)'}">${total}</span>`;
+                }
+
+                html += `<div class="${classes}" onclick="selectDate('${dateStr}')">
+                    <span>${d}</span>
+                    ${totalHtml}
+                </div>`;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        document.getElementById('cal-prev').addEventListener('click', () => {
+            calMonth--;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            renderCalendar();
+        });
+
+        document.getElementById('cal-next').addEventListener('click', () => {
+            calMonth++;
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            renderCalendar();
+        });
+
+        // ─── Chart ───
+        let foodChart = null;
+
+        function datesInRange(startStr, endStr) {
+            const dates = [];
+            let d = new Date(startStr + 'T00:00:00');
+            const end = new Date(endStr + 'T00:00:00');
+            while (d <= end) {
+                dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+                d.setDate(d.getDate() + 1);
+            }
+            return dates;
+        }
+
+        function renderChart() {
+            const data = getData();
+            const allDates = Object.keys(data).sort();
+            const canvas = document.getElementById('food-chart');
+            const ctx = canvas.getContext('2d');
+
+            if (allDates.length === 0) {
+                if (foodChart) { foodChart.destroy(); foodChart = null; }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#888';
+                ctx.font = '16px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText('No meals logged yet — dig in! 🍽️', canvas.width/2, canvas.height/2);
+                return;
+            }
+
+            const range = document.getElementById('chart-range').value;
+            const today = todayStr();
+            let startDate;
+            if (range === 'all') {
+                startDate = allDates[0];
+            } else {
+                const cutoff = new Date();
+                cutoff.setDate(cutoff.getDate() - (parseInt(range) - 1));
+                const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-${String(cutoff.getDate()).padStart(2,'0')}`;
+                startDate = cutoffStr < allDates[0] ? allDates[0] : cutoffStr;
+            }
+
+            const days = datesInRange(startDate, today);
+            const labels = days.map(d => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+            const values = days.map(d => dayTotal(d));
+
+            const goal = getGoal();
+            const barColors = values.map(v => {
+                if (v === 0) return 'rgba(136,136,136,0.25)';
+                if (goal) return v > goal ? 'rgba(233,69,96,0.75)' : 'rgba(78,204,163,0.75)';
+                return 'rgba(255,159,67,0.75)';
+            });
+
+            if (foodChart) foodChart.destroy();
+
+            foodChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Calories',
+                            data: values,
+                            backgroundColor: barColors,
+                            borderRadius: 4,
+                            maxBarThickness: 28,
+                        },
+                        ...(goal ? [{
+                            type: 'line',
+                            label: 'Goal',
+                            data: Array(values.length).fill(goal),
+                            borderColor: 'rgba(255, 217, 61, 0.6)',
+                            borderDash: [10, 5],
+                            pointRadius: 0,
+                            borderWidth: 1.5,
+                            fill: false,
+                        }] : [])
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: {
+                        legend: { labels: { color: '#888', font: { size: 11 } } },
+                        tooltip: {
+                            backgroundColor: '#1a1a2e',
+                            borderColor: '#2a2a4a',
+                            borderWidth: 1,
+                            titleColor: '#eaeaea',
+                            bodyColor: '#eaeaea',
+                            callbacks: {
+                                label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} cal`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#888', maxRotation: 45 },
+                            grid: { color: 'rgba(255,255,255,0.05)' }
+                        },
+                        y: {
+                            ticks: { color: '#888', callback: v => v + ' cal' },
+                            grid: { color: 'rgba(255,255,255,0.05)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.getElementById('chart-range').addEventListener('change', renderChart);
+
+        // ─── Meals section ───
+        function formatDate(dateStr) {
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function renderMealsSection() {
+            const data = getData();
+            const entries = (data[selectedDate] || []).slice().sort((a, b) => {
+                const oa = MEAL_ORDER.indexOf(a.meal), ob = MEAL_ORDER.indexOf(b.meal);
+                if (oa !== ob) return oa - ob;
+                return (a.time || 0) - (b.time || 0);
+            });
+
+            const isToday = selectedDate === todayStr();
+            document.getElementById('meals-date-label').textContent = isToday ? '📝 Today' : '📅 ' + formatDate(selectedDate);
+            document.getElementById('jump-today-btn').style.display = isToday ? 'none' : 'inline-block';
+
+            const list = document.getElementById('meal-list');
+            if (entries.length === 0) {
+                list.innerHTML = '<div class="meals-empty">No meals logged for this day yet.</div>';
+                return;
+            }
+
+            list.innerHTML = entries.map(e => {
+                const mt = MEAL_TYPES[e.meal] || MEAL_TYPES.snack;
+                return `
+                    <div class="meal-item">
+                        <div class="meal-icon">${mt.emoji}</div>
+                        <div class="meal-info">
+                            <div class="meal-food">${escapeHtml(e.food)}</div>
+                            <div class="meal-meta">${mt.label}${e.calories != null ? ' · ' + e.calories + ' cal' : ''}</div>
+                        </div>
+                        <div class="meal-item-actions">
+                            <button onclick="openMealModal('${selectedDate}', '${e.id}')" title="Edit">✏️</button>
+                            <button class="delete" onclick="quickDelete('${selectedDate}', '${e.id}')" title="Delete">🗑️</button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function quickDelete(date, id) {
+            if (!confirm('Delete this meal entry?')) return;
+            const data = getData();
+            data[date] = (data[date] || []).filter(e => e.id !== id);
+            if (data[date].length === 0) delete data[date];
+            saveData(data);
+            renderAll();
+        }
+
+        // ─── Modal ───
+        function openMealModal(date, id) {
+            editingDate = date || selectedDate || todayStr();
+            editingId = id || null;
+
+            const data = getData();
+            const overlay = document.getElementById('modal-overlay');
+
+            if (editingId) {
+                const entry = (data[editingDate] || []).find(e => e.id === editingId);
+                if (!entry) return;
+                document.getElementById('modal-emoji').textContent = '✏️';
+                document.getElementById('modal-title').textContent = 'Edit Meal';
+                document.getElementById('modal-sub').textContent = `Updating entry for ${formatDate(editingDate)}`;
+                document.getElementById('meal-type-input').value = entry.meal;
+                document.getElementById('food-input').value = entry.food;
+                document.getElementById('calories-input').value = entry.calories != null ? entry.calories : '';
+                document.getElementById('edit-actions').style.display = 'flex';
+                document.getElementById('modal-edit-date').textContent = formatDate(editingDate);
+            } else {
+                const greeting = randomFrom(greetings);
+                document.getElementById('modal-emoji').textContent = greeting.emoji;
+                document.getElementById('modal-title').textContent = greeting.title;
+                document.getElementById('modal-sub').textContent = greeting.sub;
+                document.getElementById('meal-type-input').value = suggestMealType();
+                document.getElementById('food-input').value = '';
+                document.getElementById('calories-input').value = '';
+                document.getElementById('edit-actions').style.display = 'none';
+                document.getElementById('modal-edit-date').textContent =
+                    editingDate !== todayStr() ? formatDate(editingDate) : '';
+            }
+
+            overlay.classList.remove('hidden');
+            setTimeout(() => document.getElementById('food-input').focus(), 100);
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+            editingDate = null;
+            editingId = null;
+        }
+
+        function saveMeal() {
+            const foodInput = document.getElementById('food-input');
+            const caloriesInput = document.getElementById('calories-input');
+            const food = foodInput.value.trim();
+            const meal = document.getElementById('meal-type-input').value;
+            const caloriesRaw = caloriesInput.value;
+
+            if (!food) {
+                foodInput.style.borderColor = 'var(--red)';
+                setTimeout(() => foodInput.style.borderColor = '#2a2a4a', 1000);
+                return;
+            }
+
+            let calories = null;
+            if (caloriesRaw !== '') {
+                calories = parseInt(caloriesRaw, 10);
+                if (isNaN(calories) || calories < 0 || calories > 5000) {
+                    caloriesInput.style.borderColor = 'var(--red)';
+                    setTimeout(() => caloriesInput.style.borderColor = '#2a2a4a', 1000);
+                    return;
+                }
+            }
+
+            const data = getData();
+            const list = data[editingDate] || [];
+
+            if (editingId) {
+                const idx = list.findIndex(e => e.id === editingId);
+                if (idx !== -1) list[idx] = { ...list[idx], meal, food, calories };
+            } else {
+                list.push({ id: genId(), meal, food, calories, time: Date.now() });
+            }
+
+            data[editingDate] = list;
+            saveData(data);
+            closeModal();
+            renderAll();
+        }
+
+        function deleteMealEntry() {
+            if (!editingDate || !editingId) return;
+            if (!confirm('Delete this meal entry?')) return;
+            const data = getData();
+            data[editingDate] = (data[editingDate] || []).filter(e => e.id !== editingId);
+            if (data[editingDate].length === 0) delete data[editingDate];
+            saveData(data);
+            closeModal();
+            renderAll();
+        }
+
+        // Handle Enter/Escape in modal
+        ['food-input', 'calories-input'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', e => {
+                if (e.key === 'Enter') saveMeal();
+                if (e.key === 'Escape') closeModal();
+            });
+        });
+
+        // Close modal on overlay click
+        document.getElementById('modal-overlay').addEventListener('click', e => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+
+        // ─── Data Import/Export ───
+        function exportData() {
+            const data = getData();
+            const goal = getGoal();
+            const blob = new Blob([JSON.stringify({ meals: data, goal }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `food-journal-${todayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.meals && typeof imported.meals === 'object') {
+                        const valid = Object.entries(imported.meals).every(([k, v]) =>
+                            /^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v) && v.every(entry =>
+                                entry && typeof entry.food === 'string' &&
+                                MEAL_ORDER.includes(entry.meal) &&
+                                (entry.calories === null || entry.calories === undefined ||
+                                    (typeof entry.calories === 'number' && entry.calories >= 0 && entry.calories <= 5000))
+                            )
+                        );
+                        if (!valid) { alert('Invalid data format!'); return; }
+
+                        const data = getData();
+                        for (const [date, entries] of Object.entries(imported.meals)) {
+                            const withIds = entries.map(en => ({
+                                id: en.id || genId(),
+                                meal: en.meal,
+                                food: en.food,
+                                calories: en.calories ?? null,
+                                time: en.time || Date.now(),
+                            }));
+                            data[date] = [...(data[date] || []), ...withIds];
+                        }
+                        saveData(data);
+                        if (imported.goal) setGoal(imported.goal);
+                        renderAll();
+                        alert('Data imported successfully! 🎉');
+                    } else {
+                        alert('Invalid file format. Expected a Food Journal export.');
+                    }
+                } catch {
+                    alert('Could not read file. Make sure it\'s a valid JSON export.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function clearAllData() {
+            if (!confirm('⚠️ This will delete ALL your food journal data. Are you sure?')) return;
+            if (!confirm('Really really sure? This cannot be undone! 😬')) return;
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(GOAL_KEY);
+            selectedDate = todayStr();
+            renderAll();
+        }
+
+        // ─── Goal ───
+        function promptGoal() {
+            const current = getGoal();
+            const input = prompt('Enter your daily calorie goal' + (current ? ' (current: ' + current + ' cal)' : '') + ':\n(Leave empty to clear)', current || '');
+            if (input === null) return;
+            if (input.trim() === '') {
+                setGoal(null);
+            } else {
+                const val = parseInt(input, 10);
+                if (isNaN(val) || val < 500 || val > 10000) {
+                    alert('Please enter a valid calorie goal between 500 and 10000.');
+                    return;
+                }
+                setGoal(val);
+            }
+            renderAll();
+        }
+
+        // ─── Stats ───
+        function renderStats() {
+            const data = getData();
+            const bar = document.getElementById('stats-bar');
+
+            if (Object.keys(data).length === 0) {
+                bar.innerHTML = '<div class="stat-card"><div class="label">No data yet</div><div class="value">🍽️</div><div class="label">Log your first meal!</div></div>';
+                return;
+            }
+
+            const todayEntries = data[todayStr()] || [];
+            const todayTotal = dayTotal(todayStr());
+            const streak = calcStreak(data);
+            const avg = sevenDayAvg(data);
+            const goal = getGoal();
+
+            let goalHtml = '';
+            if (goal) {
+                const remaining = goal - todayTotal;
+                goalHtml = `
+                <div class="stat-card">
+                    <div class="label">Goal ${goal} cal</div>
+                    <div class="value" style="color:${remaining >= 0 ? 'var(--green)' : 'var(--red)'}">
+                        ${remaining >= 0 ? remaining : '+' + Math.abs(remaining)}
+                    </div>
+                    <div class="label">${remaining >= 0 ? 'cal left today' : 'cal over today'}</div>
+                </div>`;
+            }
+
+            bar.innerHTML = `
+                <div class="stat-card">
+                    <div class="label">Today</div>
+                    <div class="value">${todayTotal}</div>
+                    <div class="label">calories</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Meals Today</div>
+                    <div class="value">${todayEntries.length}</div>
+                    <div class="emoji">🍽️</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">7-Day Avg</div>
+                    <div class="value">${avg !== null ? avg : '—'}</div>
+                    <div class="label">calories</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Streak</div>
+                    <div class="value">${streak}${streak >= 3 ? '<span class="streak-flame">🔥</span>' : ''}</div>
+                    <div class="label">day${streak !== 1 ? 's' : ''}</div>
+                </div>
+                ${goalHtml}
+            `;
+        }
+
+        // ─── Render All ───
+        function renderAll() {
+            const data = getData();
+            renderStats();
+            renderCalendar();
+            renderChart();
+            renderMealsSection();
+            document.getElementById('motivation').textContent = getMotivation(data);
+        }
+
+        // ─── Init ───
+        function init() {
+            renderAll();
+
+            const data = getData();
+            const todayEntries = data[todayStr()] || [];
+            if (todayEntries.length === 0) {
+                setTimeout(() => openMealModal(todayStr()), 500);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
