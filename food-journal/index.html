@@ -127,9 +127,74 @@
 
         .modal label:first-child { margin-top: 0; }
 
+        .photo-input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .photo-preview {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #2a2a4a;
+        }
+
+        .photo-preview.hidden { display: none; }
+
+        .modal-fields label.photo-picker-btn {
+            display: inline-block;
+            margin-top: 0;
+            width: auto;
+            background: var(--bg);
+            border: 1px solid #2a2a4a;
+            color: var(--muted);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-fields label.photo-picker-btn:hover { color: var(--text); background: #2a2a4a; }
+
+        .photo-remove-btn {
+            background: transparent;
+            border: 1px solid #2a2a4a;
+            color: var(--muted);
+            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .photo-remove-btn.hidden { display: none; }
+        .photo-remove-btn:hover { color: var(--red); border-color: var(--red); }
+
+        .photo-lightbox {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.9);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+            cursor: zoom-out;
+        }
+
+        .photo-lightbox.hidden { display: none; }
+
+        .photo-lightbox img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 12px;
+        }
+
         .modal select,
         .modal input[type="text"],
-        .modal input[type="number"] {
+        .modal input[type="number"],
+        .modal input[type="time"] {
             width: 100%;
             padding: 12px 14px;
             border-radius: 12px;
@@ -139,11 +204,13 @@
             font-size: 1rem;
             outline: none;
             transition: border-color 0.2s;
+            color-scheme: dark;
         }
 
         .modal select:focus,
         .modal input[type="text"]:focus,
-        .modal input[type="number"]:focus { border-color: var(--accent); }
+        .modal input[type="number"]:focus,
+        .modal input[type="time"]:focus { border-color: var(--accent); }
 
         .modal input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
 
@@ -164,6 +231,13 @@
         }
 
         .btn-primary:hover { background: #ffb443; transform: translateY(-1px); }
+
+        .btn-danger {
+            background: var(--red);
+            color: white;
+        }
+
+        .btn-danger:hover { background: #d63851; transform: translateY(-1px); }
 
         .btn-ghost {
             background: transparent;
@@ -228,6 +302,17 @@
         .meal-item .meal-food { font-weight: 600; word-break: break-word; }
         .meal-item .meal-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
+        .meal-photo-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            cursor: pointer;
+            flex-shrink: 0;
+            border: 1px solid #2a2a4a;
+            background: var(--bg);
+        }
+
         .meal-item-actions {
             display: flex;
             gap: 4px;
@@ -253,6 +338,137 @@
             color: var(--muted);
             padding: 20px 0;
             font-size: 0.95rem;
+        }
+
+        .entry-buttons-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .entry-buttons-row .btn { flex: 1; margin-top: 0; }
+
+        /* Symptom entries */
+        .symptom-item {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            border: 1px solid #2a2a4a;
+            border-left: 3px solid var(--red);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .symptom-item.severity-mild { border-left-color: var(--green); }
+        .symptom-item.severity-moderate { border-left-color: #ffd93d; }
+        .symptom-item.severity-severe { border-left-color: var(--red); }
+
+        .symptom-item-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .symptom-item .symptom-icon { font-size: 1.4rem; flex-shrink: 0; }
+        .symptom-item .symptom-info { flex: 1; min-width: 0; }
+        .symptom-item .symptom-name { font-weight: 600; word-break: break-word; }
+        .symptom-item .symptom-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+        .symptom-item .symptom-notes { font-size: 0.8rem; color: var(--muted); margin-top: 4px; font-style: italic; }
+
+        .trigger-toggle-btn {
+            margin-top: 8px;
+            background: transparent;
+            border: 1px dashed #2a2a4a;
+            color: var(--muted);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            align-self: flex-start;
+            transition: all 0.2s;
+        }
+
+        .trigger-toggle-btn:hover { color: var(--text); border-color: var(--muted); }
+
+        .trigger-panel {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #2a2a4a;
+        }
+
+        .trigger-window-select {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .trigger-window-select button {
+            background: var(--bg);
+            border: 1px solid #2a2a4a;
+            color: var(--muted);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .trigger-window-select button.active {
+            background: var(--red);
+            color: white;
+            border-color: var(--red);
+        }
+
+        .trigger-item {
+            font-size: 0.8rem;
+            color: var(--text);
+            padding: 4px 0;
+        }
+
+        .trigger-item .trigger-time { color: var(--muted); font-size: 0.75rem; }
+
+        .trigger-empty {
+            font-size: 0.8rem;
+            color: var(--muted);
+            padding: 4px 0;
+        }
+
+        .trigger-pattern-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .trigger-pattern-item:last-child { border-bottom: none; }
+
+        .trigger-pattern-food {
+            flex: 0 0 130px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            word-break: break-word;
+        }
+
+        .trigger-pattern-bar-track {
+            flex: 1;
+            height: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .trigger-pattern-bar-fill {
+            height: 100%;
+            background: var(--red);
+            border-radius: 4px;
+        }
+
+        .trigger-pattern-pct {
+            flex: 0 0 auto;
+            font-size: 0.8rem;
+            color: var(--muted);
+            white-space: nowrap;
         }
 
         /* Calendar */
@@ -330,6 +546,16 @@
             margin-top: 1px;
         }
 
+        .cal-day .symptom-dot {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--red);
+        }
+
         /* Graph */
         .chart-container {
             position: relative;
@@ -354,6 +580,24 @@
         }
 
         .fab:hover { transform: scale(1.1); box-shadow: 0 6px 25px rgba(255,159,67,0.5); }
+
+        .fab-symptom {
+            position: fixed;
+            bottom: 94px;
+            right: 24px;
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: var(--red);
+            color: white;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(233,69,96,0.4);
+            transition: all 0.2s;
+            z-index: 100;
+        }
+
+        .fab-symptom:hover { transform: scale(1.1); box-shadow: 0 6px 25px rgba(233,69,96,0.5); }
 
         /* Edit/Delete controls */
         .entry-actions {
@@ -429,6 +673,10 @@
 
             .meal-item { padding: 10px 12px; }
             .meal-item .meal-icon { font-size: 1.3rem; }
+            .symptom-item { padding: 10px 12px; }
+            .symptom-item .symptom-icon { font-size: 1.2rem; }
+            .meal-photo-thumb { width: 34px; height: 34px; }
+            .trigger-pattern-food { flex: 0 0 90px; font-size: 0.8rem; }
 
             .modal { padding: 24px 16px; width: 95%; border-radius: 16px; }
             .modal h2 { font-size: 1.3rem; }
@@ -439,6 +687,7 @@
             .btn-ghost { min-height: 44px; }
 
             .fab { bottom: 20px; right: 16px; width: 56px; height: 56px; font-size: 1.6rem; }
+            .fab-symptom { bottom: 84px; right: 16px; width: 44px; height: 44px; font-size: 1.15rem; }
 
             .data-actions { padding: 12px 4px; margin-bottom: 80px; }
             .data-actions button { padding: 10px 14px; font-size: 0.8rem; margin: 4px; min-height: 44px; }
@@ -452,6 +701,7 @@
         /* Safe area for devices with notches */
         @supports (padding: env(safe-area-inset-bottom)) {
             .fab { bottom: calc(20px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); }
+            .fab-symptom { bottom: calc(84px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); }
             .data-actions { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
         }
 
@@ -500,7 +750,10 @@
                 <button id="jump-today-btn" onclick="jumpToToday()" style="display:none;">Jump to Today</button>
             </div>
             <div class="meal-list" id="meal-list"></div>
-            <button class="btn btn-primary" style="width:100%;" onclick="openMealModal(selectedDate)">+ Add Meal</button>
+            <div class="entry-buttons-row">
+                <button class="btn btn-primary" onclick="openMealModal(selectedDate)">+ Add Meal</button>
+                <button class="btn btn-danger" onclick="openSymptomModal(selectedDate)">+ Add Symptom</button>
+            </div>
         </div>
 
         <!-- Chart -->
@@ -519,6 +772,27 @@
             <div class="chart-container">
                 <canvas id="food-chart"></canvas>
             </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="section">
+            <div class="section-header">
+                <h2>📊 Summary</h2>
+                <select id="summary-range" style="background:var(--bg);color:var(--text);border:1px solid #2a2a4a;border-radius:8px;padding:4px 10px;font-size:0.85rem;">
+                    <option value="7">This Week</option>
+                    <option value="30" selected>This Month</option>
+                </select>
+            </div>
+            <div class="stats-bar" id="summary-stats"></div>
+        </div>
+
+        <!-- Suspected Triggers -->
+        <div class="section">
+            <div class="section-header">
+                <h2>🕵️ Suspected Triggers</h2>
+                <div class="trigger-window-select" id="pattern-window-select"></div>
+            </div>
+            <div id="trigger-patterns-list"></div>
         </div>
 
         <!-- Calendar -->
@@ -559,9 +833,19 @@
                     <option value="snack">🍿 Snack</option>
                 </select>
                 <label for="food-input">What did you eat?</label>
-                <input type="text" id="food-input" placeholder="e.g. Grilled chicken salad" autofocus>
+                <input type="text" id="food-input" placeholder="e.g. Grilled chicken salad" list="food-history-list" autofocus>
+                <datalist id="food-history-list"></datalist>
                 <label for="calories-input">Calories (optional)</label>
                 <input type="number" id="calories-input" placeholder="e.g. 450" min="0" max="5000">
+                <label for="meal-time-input">Time</label>
+                <input type="time" id="meal-time-input">
+                <label for="meal-photo-input">Photo (optional)</label>
+                <div class="photo-input-row">
+                    <img id="meal-photo-preview" class="photo-preview hidden" alt="Meal photo">
+                    <label for="meal-photo-input" class="photo-picker-btn" id="meal-photo-picker-label">📷 Add Photo</label>
+                    <input type="file" id="meal-photo-input" accept="image/*" capture="environment" style="display:none">
+                    <button type="button" id="meal-photo-remove-btn" class="photo-remove-btn hidden" onclick="removeMealPhoto()">✕</button>
+                </div>
             </div>
             <div id="modal-edit-date" style="font-size:0.8rem;color:var(--muted);margin-top:8px;"></div>
             <br>
@@ -574,13 +858,59 @@
         </div>
     </div>
 
-    <!-- FAB -->
+    <!-- Add/Edit symptom modal -->
+    <div class="modal-overlay hidden" id="symptom-modal-overlay">
+        <div class="modal">
+            <div class="modal-emoji" id="symptom-modal-emoji">🤒</div>
+            <h2 id="symptom-modal-title">Not feeling great?</h2>
+            <p class="modal-sub" id="symptom-modal-sub">Let's log it so we can play detective later.</p>
+            <div class="modal-fields">
+                <label for="symptom-name-input">Symptom</label>
+                <input type="text" id="symptom-name-input" placeholder="e.g. Bloating, headache, nausea" autofocus>
+                <label for="symptom-severity-input">Severity</label>
+                <select id="symptom-severity-input">
+                    <option value="mild">🟢 Mild</option>
+                    <option value="moderate">🟡 Moderate</option>
+                    <option value="severe">🔴 Severe</option>
+                </select>
+                <label for="symptom-time-input">Time started</label>
+                <input type="time" id="symptom-time-input">
+                <label for="symptom-notes-input">Notes (optional)</label>
+                <input type="text" id="symptom-notes-input" placeholder="Anything else worth noting?">
+            </div>
+            <div id="symptom-modal-edit-date" style="font-size:0.8rem;color:var(--muted);margin-top:8px;"></div>
+            <br>
+            <button class="btn btn-danger" onclick="saveSymptom()">Log it 🩹</button>
+            <br>
+            <button class="btn btn-ghost" onclick="closeSymptomModal()">Skip for now</button>
+            <div class="entry-actions" id="symptom-edit-actions" style="display:none;">
+                <button class="delete" onclick="deleteSymptomEntry()">🗑️ Delete this entry</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo lightbox -->
+    <div class="photo-lightbox hidden" id="photo-lightbox" onclick="closePhotoLightbox()">
+        <img id="photo-lightbox-img" alt="Meal photo">
+    </div>
+
+    <!-- FABs -->
+    <button class="fab fab-symptom" onclick="openSymptomModal(selectedDate)" title="Log a symptom">🤒</button>
     <button class="fab" onclick="openMealModal(selectedDate)" title="Log a meal">+</button>
 
     <script>
         // ─── Data Layer (localStorage) ───
         const STORAGE_KEY = 'foodJournalData';
         const GOAL_KEY = 'foodJournalGoal';
+        const SYMPTOMS_KEY = 'foodJournalSymptoms';
+
+        const SEVERITY_LEVELS = {
+            mild: { emoji: '🟢', label: 'Mild' },
+            moderate: { emoji: '🟡', label: 'Moderate' },
+            severe: { emoji: '🔴', label: 'Severe' },
+        };
+        const SEVERITY_ORDER = ['mild', 'moderate', 'severe'];
+        const TRIGGER_WINDOWS = [2, 6, 12, 24];
 
         const MEAL_TYPES = {
             breakfast: { emoji: '🌅', label: 'Breakfast' },
@@ -602,6 +932,18 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         }
 
+        function getSymptomData() {
+            try {
+                return JSON.parse(localStorage.getItem(SYMPTOMS_KEY)) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveSymptomData(data) {
+            localStorage.setItem(SYMPTOMS_KEY, JSON.stringify(data));
+        }
+
         function getGoal() {
             const g = localStorage.getItem(GOAL_KEY);
             return g ? parseInt(g, 10) : null;
@@ -617,8 +959,29 @@
             return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
         }
 
-        function genId() {
-            return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        function genId(prefix) {
+            return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        }
+
+        function nowTimeStr() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        }
+
+        function combineDateTime(dateStr, timeStr) {
+            const [h, m] = (timeStr || '00:00').split(':').map(Number);
+            const d = new Date(dateStr + 'T00:00:00');
+            d.setHours(h, m, 0, 0);
+            return d.getTime();
+        }
+
+        function timeStrFromTimestamp(ts) {
+            const d = new Date(ts);
+            return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        }
+
+        function formatTime12(ts) {
+            return new Date(ts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
         }
 
         function escapeHtml(str) {
@@ -632,9 +995,106 @@
             return entries.reduce((sum, e) => sum + (typeof e.calories === 'number' ? e.calories : 0), 0);
         }
 
+        // ─── Photo Storage (IndexedDB) ───
+        const PHOTO_DB_NAME = 'foodJournalPhotosDB';
+        const PHOTO_STORE = 'photos';
+        let photoDbPromise = null;
+
+        function openPhotoDb() {
+            if (photoDbPromise) return photoDbPromise;
+            photoDbPromise = new Promise((resolve, reject) => {
+                const req = indexedDB.open(PHOTO_DB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    if (!req.result.objectStoreNames.contains(PHOTO_STORE)) {
+                        req.result.createObjectStore(PHOTO_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return photoDbPromise;
+        }
+
+        function savePhoto(id, blob) {
+            return openPhotoDb().then(db => new Promise((resolve, reject) => {
+                const tx = db.transaction(PHOTO_STORE, 'readwrite');
+                tx.objectStore(PHOTO_STORE).put(blob, id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            }));
+        }
+
+        function getPhoto(id) {
+            return openPhotoDb().then(db => new Promise((resolve, reject) => {
+                const tx = db.transaction(PHOTO_STORE, 'readonly');
+                const req = tx.objectStore(PHOTO_STORE).get(id);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            }));
+        }
+
+        function deletePhoto(id) {
+            return openPhotoDb().then(db => new Promise((resolve, reject) => {
+                const tx = db.transaction(PHOTO_STORE, 'readwrite');
+                tx.objectStore(PHOTO_STORE).delete(id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            }));
+        }
+
+        function clearAllPhotos() {
+            return openPhotoDb().then(db => new Promise((resolve, reject) => {
+                const tx = db.transaction(PHOTO_STORE, 'readwrite');
+                tx.objectStore(PHOTO_STORE).clear();
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            }));
+        }
+
+        function compressImage(file, maxDim, quality) {
+            maxDim = maxDim || 800;
+            quality = quality || 0.7;
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    let { width, height } = img;
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round(height * (maxDim / width));
+                            width = maxDim;
+                        } else {
+                            width = Math.round(width * (maxDim / height));
+                            height = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    canvas.toBlob(blob => {
+                        URL.revokeObjectURL(url);
+                        if (blob) resolve(blob); else reject(new Error('Compression failed'));
+                    }, 'image/jpeg', quality);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not load image')); };
+                img.src = url;
+            });
+        }
+
         let editingDate = null;
         let editingId = null;
+        let editingSymptomDate = null;
+        let editingSymptomId = null;
         let selectedDate = todayStr();
+        const expandedSymptoms = new Set();
+        const triggerWindowHours = new Map();
+        let patternWindowHours = 6;
+
+        let pendingPhotoBlob = null;
+        let pendingPhotoRemoved = false;
+        let pendingPhotoPreviewUrl = null;
+        let photoLoadToken = 0;
 
         // ─── Humor Engine ───
         const greetings = [
@@ -646,6 +1106,13 @@
             { emoji: '🍩', title: 'No judgment zone...', sub: 'Just facts. Delicious, delicious facts.' },
             { emoji: '🥘', title: 'What did the chef make?', sub: 'Time to immortalize this meal in data.' },
             { emoji: '🌮', title: "Taco 'bout your meal!", sub: "Let's get this logged." },
+        ];
+
+        const symptomGreetings = [
+            { emoji: '🤒', title: 'Not feeling great?', sub: "Let's log it so we can play detective later." },
+            { emoji: '🕵️', title: 'Food detective mode', sub: 'Every clue helps find the culprit.' },
+            { emoji: '📋', title: 'Symptom check-in', sub: "What's going on?" },
+            { emoji: '😖', title: 'Ugh, sorry to hear it', sub: "Let's get the details down while they're fresh." },
         ];
 
         const motivations = {
@@ -680,6 +1147,11 @@
                 '🎯 Landed exactly on goal. Suspiciously precise.',
                 '🤖 Are you even human? That precision is unreal.',
             ],
+            symptomsToday: [
+                "🤒 Ugh, sorry you're not feeling great. Hope the culprit gets caught!",
+                '🕵️ Food detective mode: active. Check the possible triggers below.',
+                '📋 Logged. Fingers crossed it passes soon.',
+            ],
         };
 
         function randomFrom(arr) {
@@ -697,6 +1169,9 @@
         function getMotivation(data) {
             const allDates = Object.keys(data);
             if (allDates.length === 0) return randomFrom(motivations.start);
+
+            const symptomsToday = getSymptomData()[todayStr()] || [];
+            if (symptomsToday.length > 0) return randomFrom(motivations.symptomsToday);
 
             const todayEntries = data[todayStr()] || [];
             if (todayEntries.length === 0) return randomFrom(motivations.noneToday);
@@ -768,6 +1243,7 @@
 
         function renderCalendar() {
             const data = getData();
+            const symptomData = getSymptomData();
             const grid = document.getElementById('cal-grid');
             const label = document.getElementById('cal-month-label');
 
@@ -808,7 +1284,10 @@
                     totalHtml = `<span class="day-total" style="color:${overGoal ? 'var(--red)' : 'var(--green)'}">${total}</span>`;
                 }
 
+                const hasSymptoms = (symptomData[dateStr] || []).length > 0;
+
                 html += `<div class="${classes}" onclick="selectDate('${dateStr}')">
+                    ${hasSymptoms ? '<span class="symptom-dot"></span>' : ''}
                     <span>${d}</span>
                     ${totalHtml}
                 </div>`;
@@ -948,54 +1427,247 @@
             return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
         }
 
+        function getPossibleTriggers(symptomTimestamp, windowHours) {
+            const windowMs = windowHours * 60 * 60 * 1000;
+            const cutoff = symptomTimestamp - windowMs;
+            const allMeals = getData();
+            const candidates = [];
+            for (const [date, entries] of Object.entries(allMeals)) {
+                for (const e of entries) {
+                    const t = e.time || 0;
+                    if (t >= cutoff && t <= symptomTimestamp) candidates.push({ ...e, date });
+                }
+            }
+            return candidates.sort((a, b) => b.time - a.time);
+        }
+
+        function toggleTriggers(symptomId) {
+            if (expandedSymptoms.has(symptomId)) expandedSymptoms.delete(symptomId);
+            else expandedSymptoms.add(symptomId);
+            renderMealsSection();
+        }
+
+        function setTriggerWindow(symptomId, hours) {
+            triggerWindowHours.set(symptomId, hours);
+            renderMealsSection();
+        }
+
+        function renderTriggerPanel(symptom) {
+            const windowH = triggerWindowHours.get(symptom.id) || 6;
+            const candidates = getPossibleTriggers(symptom.time, windowH);
+            const today = todayStr();
+
+            const windowButtons = TRIGGER_WINDOWS.map(h =>
+                `<button class="${h === windowH ? 'active' : ''}" onclick="setTriggerWindow('${symptom.id}', ${h})">${h}h</button>`
+            ).join('');
+
+            const candidateHtml = candidates.length
+                ? candidates.map(c => {
+                    const mt = MEAL_TYPES[c.meal] || MEAL_TYPES.snack;
+                    const whenLabel = c.date === today ? formatTime12(c.time) : `${formatDate(c.date)}, ${formatTime12(c.time)}`;
+                    return `<div class="trigger-item">${mt.emoji} ${escapeHtml(c.food)} <span class="trigger-time">— ${whenLabel}</span></div>`;
+                }).join('')
+                : `<div class="trigger-empty">No meals logged in the ${windowH}h before this.</div>`;
+
+            return `
+                <div class="trigger-panel">
+                    <div class="trigger-window-select">${windowButtons}</div>
+                    ${candidateHtml}
+                </div>`;
+        }
+
         function renderMealsSection() {
             const data = getData();
-            const entries = (data[selectedDate] || []).slice().sort((a, b) => {
-                const oa = MEAL_ORDER.indexOf(a.meal), ob = MEAL_ORDER.indexOf(b.meal);
-                if (oa !== ob) return oa - ob;
-                return (a.time || 0) - (b.time || 0);
-            });
+            const symptomData = getSymptomData();
+
+            const meals = (data[selectedDate] || []).map(e => ({ ...e, kind: 'meal' }));
+            const symptoms = (symptomData[selectedDate] || []).map(e => ({ ...e, kind: 'symptom' }));
+            const combined = [...meals, ...symptoms].sort((a, b) => (a.time || 0) - (b.time || 0));
 
             const isToday = selectedDate === todayStr();
             document.getElementById('meals-date-label').textContent = isToday ? '📝 Today' : '📅 ' + formatDate(selectedDate);
             document.getElementById('jump-today-btn').style.display = isToday ? 'none' : 'inline-block';
 
             const list = document.getElementById('meal-list');
-            if (entries.length === 0) {
-                list.innerHTML = '<div class="meals-empty">No meals logged for this day yet.</div>';
+            if (combined.length === 0) {
+                list.innerHTML = '<div class="meals-empty">Nothing logged for this day yet.</div>';
                 return;
             }
 
-            list.innerHTML = entries.map(e => {
-                const mt = MEAL_TYPES[e.meal] || MEAL_TYPES.snack;
+            list.innerHTML = combined.map(e => {
+                if (e.kind === 'meal') {
+                    const mt = MEAL_TYPES[e.meal] || MEAL_TYPES.snack;
+                    return `
+                        <div class="meal-item">
+                            <div class="meal-icon">${mt.emoji}</div>
+                            <div class="meal-info">
+                                <div class="meal-food">${escapeHtml(e.food)}</div>
+                                <div class="meal-meta">${formatTime12(e.time)} · ${mt.label}${e.calories != null ? ' · ' + e.calories + ' cal' : ''}</div>
+                            </div>
+                            ${e.hasPhoto ? `<img class="meal-photo-thumb" data-photo-id="${e.id}" alt="Meal photo" onclick="openPhotoLightbox('${e.id}')">` : ''}
+                            <div class="meal-item-actions">
+                                <button onclick="openMealModal('${selectedDate}', '${e.id}')" title="Edit">✏️</button>
+                                <button class="delete" onclick="quickDelete('${selectedDate}', '${e.id}')" title="Delete">🗑️</button>
+                            </div>
+                        </div>`;
+                }
+
+                const sev = SEVERITY_LEVELS[e.severity] || SEVERITY_LEVELS.mild;
+                const isExpanded = expandedSymptoms.has(e.id);
                 return `
-                    <div class="meal-item">
-                        <div class="meal-icon">${mt.emoji}</div>
-                        <div class="meal-info">
-                            <div class="meal-food">${escapeHtml(e.food)}</div>
-                            <div class="meal-meta">${mt.label}${e.calories != null ? ' · ' + e.calories + ' cal' : ''}</div>
+                    <div class="symptom-item severity-${e.severity}">
+                        <div class="symptom-item-row">
+                            <div class="symptom-icon">${sev.emoji}</div>
+                            <div class="symptom-info">
+                                <div class="symptom-name">${escapeHtml(e.name)}</div>
+                                <div class="symptom-meta">${formatTime12(e.time)} · ${sev.label}</div>
+                                ${e.notes ? `<div class="symptom-notes">${escapeHtml(e.notes)}</div>` : ''}
+                            </div>
+                            <div class="meal-item-actions">
+                                <button onclick="openSymptomModal('${selectedDate}', '${e.id}')" title="Edit">✏️</button>
+                                <button class="delete" onclick="quickDeleteSymptom('${selectedDate}', '${e.id}')" title="Delete">🗑️</button>
+                            </div>
                         </div>
-                        <div class="meal-item-actions">
-                            <button onclick="openMealModal('${selectedDate}', '${e.id}')" title="Edit">✏️</button>
-                            <button class="delete" onclick="quickDelete('${selectedDate}', '${e.id}')" title="Delete">🗑️</button>
-                        </div>
+                        <button class="trigger-toggle-btn" onclick="toggleTriggers('${e.id}')">
+                            ${isExpanded ? '▲ Hide possible triggers' : '🔍 Possible triggers'}
+                        </button>
+                        ${isExpanded ? renderTriggerPanel(e) : ''}
                     </div>`;
             }).join('');
+
+            hydratePhotoThumbnails();
         }
 
         function quickDelete(date, id) {
             if (!confirm('Delete this meal entry?')) return;
             const data = getData();
+            const entry = (data[date] || []).find(e => e.id === id);
             data[date] = (data[date] || []).filter(e => e.id !== id);
             if (data[date].length === 0) delete data[date];
             saveData(data);
+            if (entry && entry.hasPhoto) deletePhoto(id);
             renderAll();
         }
+
+        function quickDeleteSymptom(date, id) {
+            if (!confirm('Delete this symptom entry?')) return;
+            const data = getSymptomData();
+            data[date] = (data[date] || []).filter(e => e.id !== id);
+            if (data[date].length === 0) delete data[date];
+            saveSymptomData(data);
+            expandedSymptoms.delete(id);
+            renderAll();
+        }
+
+        // ─── Photo Picker UI ───
+        function resetPhotoPickerUI() {
+            if (pendingPhotoPreviewUrl) { URL.revokeObjectURL(pendingPhotoPreviewUrl); pendingPhotoPreviewUrl = null; }
+            pendingPhotoBlob = null;
+            pendingPhotoRemoved = false;
+            document.getElementById('meal-photo-input').value = '';
+            document.getElementById('meal-photo-preview').classList.add('hidden');
+            document.getElementById('meal-photo-preview').src = '';
+            document.getElementById('meal-photo-remove-btn').classList.add('hidden');
+            document.getElementById('meal-photo-picker-label').textContent = '📷 Add Photo';
+        }
+
+        function showPhotoPreview(url) {
+            const img = document.getElementById('meal-photo-preview');
+            img.src = url;
+            img.classList.remove('hidden');
+            document.getElementById('meal-photo-remove-btn').classList.remove('hidden');
+            document.getElementById('meal-photo-picker-label').textContent = '📷 Change';
+        }
+
+        function removeMealPhoto() {
+            if (pendingPhotoPreviewUrl) { URL.revokeObjectURL(pendingPhotoPreviewUrl); pendingPhotoPreviewUrl = null; }
+            pendingPhotoBlob = null;
+            pendingPhotoRemoved = true;
+            document.getElementById('meal-photo-input').value = '';
+            document.getElementById('meal-photo-preview').classList.add('hidden');
+            document.getElementById('meal-photo-preview').src = '';
+            document.getElementById('meal-photo-remove-btn').classList.add('hidden');
+            document.getElementById('meal-photo-picker-label').textContent = '📷 Add Photo';
+        }
+
+        document.getElementById('meal-photo-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const blob = await compressImage(file);
+                if (pendingPhotoPreviewUrl) URL.revokeObjectURL(pendingPhotoPreviewUrl);
+                pendingPhotoBlob = blob;
+                pendingPhotoRemoved = false;
+                pendingPhotoPreviewUrl = URL.createObjectURL(blob);
+                showPhotoPreview(pendingPhotoPreviewUrl);
+            } catch {
+                alert('Could not process that image.');
+            }
+        });
+
+        function openPhotoLightbox(id) {
+            getPhoto(id).then(blob => {
+                if (!blob) return;
+                document.getElementById('photo-lightbox-img').src = URL.createObjectURL(blob);
+                document.getElementById('photo-lightbox').classList.remove('hidden');
+            });
+        }
+
+        function closePhotoLightbox() {
+            document.getElementById('photo-lightbox').classList.add('hidden');
+            document.getElementById('photo-lightbox-img').src = '';
+        }
+
+        function hydratePhotoThumbnails() {
+            document.querySelectorAll('.meal-photo-thumb[data-photo-id]').forEach(img => {
+                getPhoto(img.dataset.photoId).then(blob => {
+                    if (blob) img.src = URL.createObjectURL(blob);
+                });
+            });
+        }
+
+        // ─── Food History Autofill ───
+        function getFoodHistory() {
+            const data = getData();
+            const map = new Map();
+            for (const entries of Object.values(data)) {
+                for (const e of entries) {
+                    const key = e.food.trim().toLowerCase();
+                    if (!key) continue;
+                    const existing = map.get(key);
+                    if (!existing || (e.time || 0) > existing.lastTime) {
+                        map.set(key, { food: e.food, calories: e.calories, lastTime: e.time || 0 });
+                    }
+                }
+            }
+            return map;
+        }
+
+        function populateFoodHistoryDatalist() {
+            const history = getFoodHistory();
+            document.getElementById('food-history-list').innerHTML = Array.from(history.values())
+                .map(h => `<option value="${escapeHtml(h.food)}"></option>`)
+                .join('');
+        }
+
+        document.getElementById('food-input').addEventListener('input', () => {
+            const key = document.getElementById('food-input').value.trim().toLowerCase();
+            if (!key) return;
+            const match = getFoodHistory().get(key);
+            const caloriesInput = document.getElementById('calories-input');
+            if (match && match.calories != null && caloriesInput.value === '') {
+                caloriesInput.value = match.calories;
+            }
+        });
 
         // ─── Modal ───
         function openMealModal(date, id) {
             editingDate = date || selectedDate || todayStr();
             editingId = id || null;
+            photoLoadToken++;
+            const myToken = photoLoadToken;
+            resetPhotoPickerUI();
+            populateFoodHistoryDatalist();
 
             const data = getData();
             const overlay = document.getElementById('modal-overlay');
@@ -1009,8 +1681,18 @@
                 document.getElementById('meal-type-input').value = entry.meal;
                 document.getElementById('food-input').value = entry.food;
                 document.getElementById('calories-input').value = entry.calories != null ? entry.calories : '';
+                document.getElementById('meal-time-input').value = entry.time ? timeStrFromTimestamp(entry.time) : nowTimeStr();
                 document.getElementById('edit-actions').style.display = 'flex';
                 document.getElementById('modal-edit-date').textContent = formatDate(editingDate);
+
+                if (entry.hasPhoto) {
+                    getPhoto(editingId).then(blob => {
+                        if (blob && myToken === photoLoadToken) {
+                            pendingPhotoPreviewUrl = URL.createObjectURL(blob);
+                            showPhotoPreview(pendingPhotoPreviewUrl);
+                        }
+                    });
+                }
             } else {
                 const greeting = randomFrom(greetings);
                 document.getElementById('modal-emoji').textContent = greeting.emoji;
@@ -1019,6 +1701,7 @@
                 document.getElementById('meal-type-input').value = suggestMealType();
                 document.getElementById('food-input').value = '';
                 document.getElementById('calories-input').value = '';
+                document.getElementById('meal-time-input').value = nowTimeStr();
                 document.getElementById('edit-actions').style.display = 'none';
                 document.getElementById('modal-edit-date').textContent =
                     editingDate !== todayStr() ? formatDate(editingDate) : '';
@@ -1032,11 +1715,13 @@
             document.getElementById('modal-overlay').classList.add('hidden');
             editingDate = null;
             editingId = null;
+            resetPhotoPickerUI();
         }
 
-        function saveMeal() {
+        async function saveMeal() {
             const foodInput = document.getElementById('food-input');
             const caloriesInput = document.getElementById('calories-input');
+            const timeInput = document.getElementById('meal-time-input');
             const food = foodInput.value.trim();
             const meal = document.getElementById('meal-type-input').value;
             const caloriesRaw = caloriesInput.value;
@@ -1057,14 +1742,30 @@
                 }
             }
 
+            const time = combineDateTime(editingDate, timeInput.value || nowTimeStr());
             const data = getData();
             const list = data[editingDate] || [];
+            const entryId = editingId || genId('m');
+
+            let hasPhoto = false;
+            if (editingId) {
+                const existing = list.find(e => e.id === editingId);
+                hasPhoto = existing ? !!existing.hasPhoto : false;
+            }
+
+            if (pendingPhotoBlob) {
+                await savePhoto(entryId, pendingPhotoBlob);
+                hasPhoto = true;
+            } else if (pendingPhotoRemoved) {
+                await deletePhoto(entryId);
+                hasPhoto = false;
+            }
 
             if (editingId) {
                 const idx = list.findIndex(e => e.id === editingId);
-                if (idx !== -1) list[idx] = { ...list[idx], meal, food, calories };
+                if (idx !== -1) list[idx] = { ...list[idx], meal, food, calories, time, hasPhoto };
             } else {
-                list.push({ id: genId(), meal, food, calories, time: Date.now() });
+                list.push({ id: entryId, meal, food, calories, time, hasPhoto });
             }
 
             data[editingDate] = list;
@@ -1077,15 +1778,103 @@
             if (!editingDate || !editingId) return;
             if (!confirm('Delete this meal entry?')) return;
             const data = getData();
+            const entry = (data[editingDate] || []).find(e => e.id === editingId);
             data[editingDate] = (data[editingDate] || []).filter(e => e.id !== editingId);
             if (data[editingDate].length === 0) delete data[editingDate];
             saveData(data);
+            if (entry && entry.hasPhoto) deletePhoto(editingId);
             closeModal();
             renderAll();
         }
 
+        // ─── Symptom Modal ───
+        function openSymptomModal(date, id) {
+            editingSymptomDate = date || selectedDate || todayStr();
+            editingSymptomId = id || null;
+
+            const data = getSymptomData();
+            const overlay = document.getElementById('symptom-modal-overlay');
+
+            if (editingSymptomId) {
+                const entry = (data[editingSymptomDate] || []).find(e => e.id === editingSymptomId);
+                if (!entry) return;
+                document.getElementById('symptom-modal-emoji').textContent = '✏️';
+                document.getElementById('symptom-modal-title').textContent = 'Edit Symptom';
+                document.getElementById('symptom-modal-sub').textContent = `Updating entry for ${formatDate(editingSymptomDate)}`;
+                document.getElementById('symptom-name-input').value = entry.name;
+                document.getElementById('symptom-severity-input').value = entry.severity;
+                document.getElementById('symptom-time-input').value = entry.time ? timeStrFromTimestamp(entry.time) : nowTimeStr();
+                document.getElementById('symptom-notes-input').value = entry.notes || '';
+                document.getElementById('symptom-edit-actions').style.display = 'flex';
+                document.getElementById('symptom-modal-edit-date').textContent = formatDate(editingSymptomDate);
+            } else {
+                const greeting = randomFrom(symptomGreetings);
+                document.getElementById('symptom-modal-emoji').textContent = greeting.emoji;
+                document.getElementById('symptom-modal-title').textContent = greeting.title;
+                document.getElementById('symptom-modal-sub').textContent = greeting.sub;
+                document.getElementById('symptom-name-input').value = '';
+                document.getElementById('symptom-severity-input').value = 'mild';
+                document.getElementById('symptom-time-input').value = nowTimeStr();
+                document.getElementById('symptom-notes-input').value = '';
+                document.getElementById('symptom-edit-actions').style.display = 'none';
+                document.getElementById('symptom-modal-edit-date').textContent =
+                    editingSymptomDate !== todayStr() ? formatDate(editingSymptomDate) : '';
+            }
+
+            overlay.classList.remove('hidden');
+            setTimeout(() => document.getElementById('symptom-name-input').focus(), 100);
+        }
+
+        function closeSymptomModal() {
+            document.getElementById('symptom-modal-overlay').classList.add('hidden');
+            editingSymptomDate = null;
+            editingSymptomId = null;
+        }
+
+        function saveSymptom() {
+            const nameInput = document.getElementById('symptom-name-input');
+            const name = nameInput.value.trim();
+            const severity = document.getElementById('symptom-severity-input').value;
+            const notes = document.getElementById('symptom-notes-input').value.trim();
+            const timeInput = document.getElementById('symptom-time-input');
+
+            if (!name) {
+                nameInput.style.borderColor = 'var(--red)';
+                setTimeout(() => nameInput.style.borderColor = '#2a2a4a', 1000);
+                return;
+            }
+
+            const time = combineDateTime(editingSymptomDate, timeInput.value || nowTimeStr());
+            const data = getSymptomData();
+            const list = data[editingSymptomDate] || [];
+
+            if (editingSymptomId) {
+                const idx = list.findIndex(e => e.id === editingSymptomId);
+                if (idx !== -1) list[idx] = { ...list[idx], name, severity, notes: notes || null, time };
+            } else {
+                list.push({ id: genId('s'), name, severity, notes: notes || null, time });
+            }
+
+            data[editingSymptomDate] = list;
+            saveSymptomData(data);
+            closeSymptomModal();
+            renderAll();
+        }
+
+        function deleteSymptomEntry() {
+            if (!editingSymptomDate || !editingSymptomId) return;
+            if (!confirm('Delete this symptom entry?')) return;
+            const data = getSymptomData();
+            data[editingSymptomDate] = (data[editingSymptomDate] || []).filter(e => e.id !== editingSymptomId);
+            if (data[editingSymptomDate].length === 0) delete data[editingSymptomDate];
+            saveSymptomData(data);
+            expandedSymptoms.delete(editingSymptomId);
+            closeSymptomModal();
+            renderAll();
+        }
+
         // Handle Enter/Escape in modal
-        ['food-input', 'calories-input'].forEach(id => {
+        ['food-input', 'calories-input', 'meal-time-input'].forEach(id => {
             document.getElementById(id).addEventListener('keydown', e => {
                 if (e.key === 'Enter') saveMeal();
                 if (e.key === 'Escape') closeModal();
@@ -1097,11 +1886,24 @@
             if (e.target === e.currentTarget) closeModal();
         });
 
+        // Handle Enter/Escape in symptom modal
+        ['symptom-name-input', 'symptom-time-input', 'symptom-notes-input'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', e => {
+                if (e.key === 'Enter') saveSymptom();
+                if (e.key === 'Escape') closeSymptomModal();
+            });
+        });
+
+        document.getElementById('symptom-modal-overlay').addEventListener('click', e => {
+            if (e.target === e.currentTarget) closeSymptomModal();
+        });
+
         // ─── Data Import/Export ───
         function exportData() {
             const data = getData();
+            const symptoms = getSymptomData();
             const goal = getGoal();
-            const blob = new Blob([JSON.stringify({ meals: data, goal }, null, 2)], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify({ meals: data, symptoms, goal }, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1117,8 +1919,16 @@
             reader.onload = function(e) {
                 try {
                     const imported = JSON.parse(e.target.result);
-                    if (imported.meals && typeof imported.meals === 'object') {
-                        const valid = Object.entries(imported.meals).every(([k, v]) =>
+                    const hasMeals = imported.meals && typeof imported.meals === 'object';
+                    const hasSymptoms = imported.symptoms && typeof imported.symptoms === 'object';
+
+                    if (!hasMeals && !hasSymptoms) {
+                        alert('Invalid file format. Expected a Food Journal export.');
+                        return;
+                    }
+
+                    if (hasMeals) {
+                        const validMeals = Object.entries(imported.meals).every(([k, v]) =>
                             /^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v) && v.every(entry =>
                                 entry && typeof entry.food === 'string' &&
                                 MEAL_ORDER.includes(entry.meal) &&
@@ -1126,12 +1936,23 @@
                                     (typeof entry.calories === 'number' && entry.calories >= 0 && entry.calories <= 5000))
                             )
                         );
-                        if (!valid) { alert('Invalid data format!'); return; }
+                        if (!validMeals) { alert('Invalid meal data format!'); return; }
+                    }
 
+                    if (hasSymptoms) {
+                        const validSymptoms = Object.entries(imported.symptoms).every(([k, v]) =>
+                            /^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v) && v.every(entry =>
+                                entry && typeof entry.name === 'string' && SEVERITY_ORDER.includes(entry.severity)
+                            )
+                        );
+                        if (!validSymptoms) { alert('Invalid symptom data format!'); return; }
+                    }
+
+                    if (hasMeals) {
                         const data = getData();
                         for (const [date, entries] of Object.entries(imported.meals)) {
                             const withIds = entries.map(en => ({
-                                id: en.id || genId(),
+                                id: en.id || genId('m'),
                                 meal: en.meal,
                                 food: en.food,
                                 calories: en.calories ?? null,
@@ -1140,12 +1961,26 @@
                             data[date] = [...(data[date] || []), ...withIds];
                         }
                         saveData(data);
-                        if (imported.goal) setGoal(imported.goal);
-                        renderAll();
-                        alert('Data imported successfully! 🎉');
-                    } else {
-                        alert('Invalid file format. Expected a Food Journal export.');
                     }
+
+                    if (hasSymptoms) {
+                        const symptomData = getSymptomData();
+                        for (const [date, entries] of Object.entries(imported.symptoms)) {
+                            const withIds = entries.map(en => ({
+                                id: en.id || genId('s'),
+                                name: en.name,
+                                severity: en.severity,
+                                notes: en.notes ?? null,
+                                time: en.time || Date.now(),
+                            }));
+                            symptomData[date] = [...(symptomData[date] || []), ...withIds];
+                        }
+                        saveSymptomData(symptomData);
+                    }
+
+                    if (imported.goal) setGoal(imported.goal);
+                    renderAll();
+                    alert('Data imported successfully! 🎉');
                 } catch {
                     alert('Could not read file. Make sure it\'s a valid JSON export.');
                 }
@@ -1155,10 +1990,14 @@
         }
 
         function clearAllData() {
-            if (!confirm('⚠️ This will delete ALL your food journal data. Are you sure?')) return;
+            if (!confirm('⚠️ This will delete ALL your food journal data, including symptoms. Are you sure?')) return;
             if (!confirm('Really really sure? This cannot be undone! 😬')) return;
             localStorage.removeItem(STORAGE_KEY);
             localStorage.removeItem(GOAL_KEY);
+            localStorage.removeItem(SYMPTOMS_KEY);
+            clearAllPhotos();
+            expandedSymptoms.clear();
+            triggerWindowHours.clear();
             selectedDate = todayStr();
             renderAll();
         }
@@ -1184,14 +2023,16 @@
         // ─── Stats ───
         function renderStats() {
             const data = getData();
+            const symptomData = getSymptomData();
             const bar = document.getElementById('stats-bar');
 
-            if (Object.keys(data).length === 0) {
+            if (Object.keys(data).length === 0 && Object.keys(symptomData).length === 0) {
                 bar.innerHTML = '<div class="stat-card"><div class="label">No data yet</div><div class="value">🍽️</div><div class="label">Log your first meal!</div></div>';
                 return;
             }
 
             const todayEntries = data[todayStr()] || [];
+            const todaySymptoms = symptomData[todayStr()] || [];
             const todayTotal = dayTotal(todayStr());
             const streak = calcStreak(data);
             const avg = sevenDayAvg(data);
@@ -1231,8 +2072,170 @@
                     <div class="value">${streak}${streak >= 3 ? '<span class="streak-flame">🔥</span>' : ''}</div>
                     <div class="label">day${streak !== 1 ? 's' : ''}</div>
                 </div>
+                <div class="stat-card">
+                    <div class="label">Symptoms Today</div>
+                    <div class="value" style="color:${todaySymptoms.length > 0 ? 'var(--red)' : 'var(--text)'}">${todaySymptoms.length}</div>
+                    <div class="emoji">🤒</div>
+                </div>
                 ${goalHtml}
             `;
+        }
+
+        // ─── Summary ───
+        function renderSummary() {
+            const data = getData();
+            const symptomData = getSymptomData();
+            const days = parseInt(document.getElementById('summary-range').value, 10);
+            const goal = getGoal();
+
+            const dates = [];
+            for (let i = 0; i < days; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                dates.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+            }
+
+            let totalMeals = 0, totalCalories = 0, daysLogged = 0, totalSymptoms = 0, goalHitDays = 0;
+            const symptomCounts = new Map();
+
+            for (const date of dates) {
+                const meals = data[date] || [];
+                if (meals.length) {
+                    daysLogged++;
+                    totalMeals += meals.length;
+                    const total = dayTotal(date);
+                    totalCalories += total;
+                    if (goal && total <= goal) goalHitDays++;
+                }
+                const symptoms = symptomData[date] || [];
+                totalSymptoms += symptoms.length;
+                for (const s of symptoms) {
+                    const key = s.name.trim().toLowerCase();
+                    if (!key) continue;
+                    const entry = symptomCounts.get(key);
+                    symptomCounts.set(key, { name: s.name, count: (entry ? entry.count : 0) + 1 });
+                }
+            }
+
+            const avgCalories = daysLogged ? Math.round(totalCalories / daysLogged) : null;
+            let topSymptom = null;
+            for (const entry of symptomCounts.values()) {
+                if (!topSymptom || entry.count > topSymptom.count) topSymptom = entry;
+            }
+
+            const periodLabel = days === 7 ? 'this week' : 'this month';
+            const bar = document.getElementById('summary-stats');
+
+            if (daysLogged === 0 && totalSymptoms === 0) {
+                bar.innerHTML = `<div class="stat-card"><div class="label">No data</div><div class="value">📭</div><div class="label">Nothing logged ${periodLabel}</div></div>`;
+                return;
+            }
+
+            bar.innerHTML = `
+                <div class="stat-card">
+                    <div class="label">Days Logged</div>
+                    <div class="value">${daysLogged}</div>
+                    <div class="label">of ${days}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Avg Calories</div>
+                    <div class="value">${avgCalories !== null ? avgCalories : '—'}</div>
+                    <div class="label">per day</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Meals Logged</div>
+                    <div class="value">${totalMeals}</div>
+                    <div class="emoji">🍽️</div>
+                </div>
+                ${goal ? `
+                <div class="stat-card">
+                    <div class="label">Under Goal</div>
+                    <div class="value" style="color:var(--green)">${goalHitDays}</div>
+                    <div class="label">of ${daysLogged} days</div>
+                </div>` : ''}
+                <div class="stat-card">
+                    <div class="label">Symptoms</div>
+                    <div class="value" style="color:${totalSymptoms > 0 ? 'var(--red)' : 'var(--text)'}">${totalSymptoms}</div>
+                    <div class="label">${periodLabel}</div>
+                </div>
+                ${topSymptom ? `
+                <div class="stat-card">
+                    <div class="label">Most Common</div>
+                    <div class="value" style="font-size:1.1rem;">${escapeHtml(topSymptom.name)}</div>
+                    <div class="label">${topSymptom.count}× logged</div>
+                </div>` : ''}
+            `;
+        }
+
+        document.getElementById('summary-range').addEventListener('change', renderSummary);
+
+        // ─── Suspected Triggers (pattern detection across all symptoms) ───
+        function computeTriggerPatterns(windowHours) {
+            const symptomData = getSymptomData();
+            const allSymptoms = [];
+            for (const entries of Object.values(symptomData)) {
+                for (const e of entries) allSymptoms.push(e);
+            }
+            if (allSymptoms.length === 0) return { totalSymptoms: 0, patterns: [] };
+
+            const foodSymptomSets = new Map();
+            const foodDisplayName = new Map();
+
+            for (const symptom of allSymptoms) {
+                const candidates = getPossibleTriggers(symptom.time, windowHours);
+                const seen = new Set();
+                for (const c of candidates) {
+                    const key = c.food.trim().toLowerCase();
+                    if (!key || seen.has(key)) continue;
+                    seen.add(key);
+                    if (!foodSymptomSets.has(key)) foodSymptomSets.set(key, new Set());
+                    foodSymptomSets.get(key).add(symptom.id);
+                    foodDisplayName.set(key, c.food);
+                }
+            }
+
+            const patterns = Array.from(foodSymptomSets.entries())
+                .map(([key, ids]) => ({
+                    food: foodDisplayName.get(key),
+                    count: ids.size,
+                    pct: Math.round((ids.size / allSymptoms.length) * 100),
+                }))
+                .filter(p => p.count >= 2)
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 5);
+
+            return { totalSymptoms: allSymptoms.length, patterns };
+        }
+
+        function setPatternWindow(hours) {
+            patternWindowHours = hours;
+            renderTriggerPatterns();
+        }
+
+        function renderTriggerPatterns() {
+            document.getElementById('pattern-window-select').innerHTML = TRIGGER_WINDOWS.map(h =>
+                `<button class="${h === patternWindowHours ? 'active' : ''}" onclick="setPatternWindow(${h})">${h}h</button>`
+            ).join('');
+
+            const { totalSymptoms, patterns } = computeTriggerPatterns(patternWindowHours);
+            const list = document.getElementById('trigger-patterns-list');
+
+            if (totalSymptoms === 0) {
+                list.innerHTML = '<div class="meals-empty">Log a few symptoms to start spotting patterns.</div>';
+                return;
+            }
+            if (patterns.length === 0) {
+                list.innerHTML = `<div class="meals-empty">No repeating culprits found in the ${patternWindowHours}h window yet — that's good news!</div>`;
+                return;
+            }
+
+            list.innerHTML = patterns.map(p => `
+                <div class="trigger-pattern-item">
+                    <div class="trigger-pattern-food">${escapeHtml(p.food)}</div>
+                    <div class="trigger-pattern-bar-track"><div class="trigger-pattern-bar-fill" style="width:${p.pct}%"></div></div>
+                    <div class="trigger-pattern-pct">${p.count} of ${totalSymptoms} (${p.pct}%)</div>
+                </div>
+            `).join('');
         }
 
         // ─── Render All ───
@@ -1242,6 +2245,8 @@
             renderCalendar();
             renderChart();
             renderMealsSection();
+            renderSummary();
+            renderTriggerPatterns();
             document.getElementById('motivation').textContent = getMotivation(data);
         }
 
